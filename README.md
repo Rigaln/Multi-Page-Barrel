@@ -1,24 +1,67 @@
 # Multi Page Barrel
 
-Minecraft 1.21.1 / NeoForge 向けの10ページ収納MODです。各ページ117スロット、合計1,170スロットを備えています。
+Multi Page Barrel adds a compact storage barrel with 10 pages, giving you space for up to **1,170 stacks** of items in a single block.
 
-- 内部登録ID順に全ページを整理
-- Shiftクリックで現在のページから順番に収納
-- NeoForgeのアイテムハンドラーを通じた搬入・搬出
-- 英語・日本語に対応
+## Features
 
-レシピは四隅にダイヤモンドブロック、上下左右にチェストを置きます。
+- **10 storage pages:** Store 117 stacks per page.
+- **Sorting:** Organize all pages by Minecraft's internal item ID.
+- **Quick transfer:** Shift-click items into the barrel. If the current page is full, the next page is used.
+- **Automation:** Pipes and other compatible systems can access all pages.
+- **Languages:** English and Japanese.
 
-このMODはAI（OpenAI Codex）を使用して作成しました。Multi Page Chestに着想を得た独自実装で、元MODのコードや画像素材は含みません。
+## Crafting
 
-## 状態
+Place four diamond blocks in the corners and four chests on the sides of a crafting table. Leave the center empty.
 
-自動テストとビルドは成功していますが、ゲーム内での動作、保存・再読み込み、および他MODのパイプとの接続は未検証です。バックアップしたテストワールドで確認してください。
+## Requirements
 
-## ビルド
+- Minecraft 1.21.1
+- NeoForge 21.1.248 or newer
 
-JDK 21が必要です。`./gradlew build` でビルドします。`headlessChecks` はゲームを起動せずに収納処理を検証します。
+Basic functionality has been tested in-game. Some interactions and compatibility with other mods may not yet be fully verified. Back up your world before use.
 
-## ライセンス
+## Build and license
 
-本MODはMITライセンスです。NeoForge MDKのテンプレートには別途同梱の `TEMPLATE_LICENSE.txt` が適用されます。
+Build with JDK 21 using `./gradlew build`. The `headlessChecks` task tests storage logic without launching Minecraft.
+
+This mod is licensed under MIT. The NeoForge MDK template is covered by `TEMPLATE_LICENSE.txt`.
+
+Created with AI (OpenAI Codex).
+
+This independent implementation was inspired by [Multi Page Chest](https://www.curseforge.com/minecraft/mc-mods/multi-page-chest). Thank you to CubeX2 for the inspiration!
+
+---
+
+# マルチページバレル
+
+Multi Page Barrelは、1つのブロックに最大**1,170スタック**のアイテムを収納できる、10ページ式の大容量バレルを追加するMODです。
+
+## 主な機能
+
+- **10ページの収納：** 1ページに117スタックを収納できます。
+- **整理機能：** 全ページのアイテムをMinecraftの内部ID順に並べ替えます。
+- **素早い収納：** Shiftクリックでアイテムを収納。現在のページがいっぱいの場合は次のページを使用します。
+- **自動化対応：** パイプなどの対応する搬送システムから、全ページにアクセスできます。
+- **言語：** 日本語・英語に対応。
+
+## レシピ
+
+作業台の四隅にダイヤモンドブロック、上下左右にチェストを置きます。中央は空けてください。
+
+## 必要な環境
+
+- Minecraft 1.21.1
+- NeoForge 21.1.248以降
+
+基本的な動作はゲーム内で確認済みです。一部の操作や他MODとの互換性は、まだ十分に確認できていない場合があります。使用前にワールドをバックアップしてください。
+
+## ビルドとライセンス
+
+JDK 21を使い、`./gradlew build` でビルドします。`headlessChecks` タスクはMinecraftを起動せずに収納処理を検証します。
+
+本MODはMITライセンスです。NeoForge MDKのテンプレートには `TEMPLATE_LICENSE.txt` が適用されます。
+
+AI（OpenAI Codex）を使用して作成しました。
+
+このMODは、[Multi Page Chest](https://www.curseforge.com/minecraft/mc-mods/multi-page-chest)に着想を得た独自実装です。素敵なアイデアを生み出してくださったCubeX2さんに感謝します。
