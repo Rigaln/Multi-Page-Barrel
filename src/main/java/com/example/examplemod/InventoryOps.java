@@ -14,10 +14,11 @@ final class InventoryOps {
  static void load(Container storage,net.minecraft.nbt.ListTag list,net.minecraft.core.HolderLookup.Provider provider){
   storage.clearContent();for(int i=0;i<list.size();i++){var entry=list.getCompound(i);int index=entry.getInt("Index");if(index>=0&&index<storage.getContainerSize())storage.setItem(index,ItemStack.parseOptional(provider,entry.getCompound("Stack")));}
  }
- static boolean moveToOtherPages(Container storage,ItemStack stack,int currentPage){
+ static boolean moveToOtherPages(Container storage,ItemStack stack,int currentPage){return moveToOtherPages(storage,stack,currentPage,PAGES);}
+ static boolean moveToOtherPages(Container storage,ItemStack stack,int currentPage,int pages){
   int initial=stack.getCount();
-  for(int offset=1;offset<PAGES&&!stack.isEmpty();offset++){
-   int page=(currentPage+offset)%PAGES;
+  for(int offset=1;offset<pages&&!stack.isEmpty();offset++){
+   int page=(currentPage+offset)%pages;
    for(int i=page*PAGE_SIZE;i<(page+1)*PAGE_SIZE&&!stack.isEmpty();i++){
     ItemStack existing=storage.getItem(i);
     if(!existing.isEmpty()&&ItemStack.isSameItemSameComponents(existing,stack)){
@@ -32,10 +33,11 @@ final class InventoryOps {
   }
   return stack.getCount()!=initial;
  }
- static void sort(Container storage){
+ static void sort(Container storage){sort(storage,storage.getContainerSize());}
+ static void sort(Container storage,int limit){
   var sorted=new ArrayList<ItemStack>();
-  for(int i=0;i<storage.getContainerSize();i++){ItemStack stack=storage.getItem(i);if(!stack.isEmpty())sorted.add(stack.copy());}
+  for(int i=0;i<limit;i++){ItemStack stack=storage.getItem(i);if(!stack.isEmpty())sorted.add(stack);}
   sorted.sort(Comparator.comparingInt(stack->BuiltInRegistries.ITEM.getId(stack.getItem())));
-  for(int i=0;i<storage.getContainerSize();i++)storage.setItem(i,i<sorted.size()?sorted.get(i):ItemStack.EMPTY);
+  for(int i=0;i<limit;i++){ItemStack next=i<sorted.size()?sorted.get(i):ItemStack.EMPTY;if(storage.getItem(i)!=next)storage.setItem(i,next);}
  }
 }

@@ -12,6 +12,17 @@ import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
 public class HeadlessChecks {
+ static class LazyTestContainer extends SimpleContainer {
+  final LazyStacks stacks=new LazyStacks(1170);
+  LazyTestContainer(){super(0);}
+  @Override public int getContainerSize(){return stacks.size();}
+  @Override public boolean isEmpty(){return stacks.isEmpty();}
+  @Override public ItemStack getItem(int slot){return stacks.get(slot);}
+  @Override public ItemStack removeItem(int slot,int amount){return stacks.remove(slot,amount);}
+  @Override public ItemStack removeItemNoUpdate(int slot){return stacks.take(slot);}
+  @Override public void setItem(int slot,ItemStack stack){stacks.set(slot,stack);}
+  @Override public void clearContent(){stacks.clear();}
+ }
  static int tests;
  static void check(boolean ok,String message){tests++;if(!ok)throw new AssertionError(message);}
  public static void main(String[] args){
@@ -42,6 +53,36 @@ public class HeadlessChecks {
   check(handler.extractItem(1169,4,false).getCount()==4&&loaded.getItem(1169).getCount()==6,"pipe extract last slot");
   var simulated=handler.insertItem(1168,new ItemStack(Items.DIRT,10),true);
   check(simulated.isEmpty()&&loaded.getItem(1168).isEmpty(),"pipe simulated insert does not change storage");
+  var lazy=new LazyStacks(1170);
+  check(lazy.isEmpty()&&lazy.get(1169).isEmpty(),"empty lazy storage");
+  lazy.set(1169,new ItemStack(Items.DIAMOND,8));
+  check(!lazy.isEmpty()&&lazy.get(1169).getCount()==8,"lazy last slot");
+  check(lazy.remove(1169,3).getCount()==3&&lazy.take(1169).getCount()==5&&lazy.isEmpty(),"lazy remove and take");
+  lazy.set(0,new ItemStack(Items.STONE,1));lazy.clear();
+  check(lazy.isEmpty()&&lazy.get(0).isEmpty()&&lazy.size()==1170,"lazy clear retains size");
+  var hidden=new SimpleContainer(1170);hidden.setItem(0,new ItemStack(Items.DIAMOND,1));hidden.setItem(1169,named.copy());
+  InventoryOps.sort(hidden,117);
+  check(ItemStack.matches(named,hidden.getItem(1169)),"sort preserves hidden page");
+  for(int i=0;i<117;i++)hidden.setItem(i,new ItemStack(Items.DIRT,64));
+  var onePage=new ItemStack(Items.STONE,2);
+  check(!InventoryOps.moveToOtherPages(hidden,onePage,0,1)&&onePage.getCount()==2,"one page transfer never enters hidden pages");
+  var limited=new PageLimitedHandler(new InvWrapper(hidden),()->1);
+  check(limited.getSlots()==117,"page-limited pipe size");
+  boolean rejected=false;try{limited.extractItem(1169,1,false);}catch(IndexOutOfBoundsException expected){rejected=true;}
+  check(rejected&&ItemStack.matches(named,hidden.getItem(1169)),"page-limited pipe protects hidden slots");
+  var twoPages=new SimpleContainer(1170);var twoPageItem=new ItemStack(Items.STONE,3);
+  check(InventoryOps.moveToOtherPages(twoPages,twoPageItem,1,2)&&twoPages.getItem(0).getCount()==3,"two-page wraparound");
+  int[] activePages={1};var dynamicHandler=new PageLimitedHandler(new InvWrapper(hidden),()->activePages[0]);
+  activePages[0]=10;
+  check(dynamicHandler.getSlots()==1170&&ItemStack.matches(named,dynamicHandler.getStackInSlot(1169)),"restoring page count reveals items to pipes");
+  var hiddenSaved=InventoryOps.save(hidden,provider);var restored=new SimpleContainer(1170);InventoryOps.load(restored,hiddenSaved,provider);
+  check(ItemStack.matches(named,restored.getItem(1169)),"hidden page survives save and restore");
+  var lazyContainer=new LazyTestContainer();InventoryOps.load(lazyContainer,hiddenSaved,provider);
+  check(ItemStack.matches(named,lazyContainer.getItem(1169)),"lazy storage loads hidden page");
+  var lazyHandler=new PageLimitedHandler(new InvWrapper(lazyContainer),()->10);
+  check(lazyHandler.extractItem(1169,1,false).getCount()==1&&lazyContainer.getItem(1169).getCount()==2,"lazy storage pipe extracts preserved data");
+  var lazySaved=InventoryOps.save(lazyContainer,provider);var lazyReload=new LazyTestContainer();InventoryOps.load(lazyReload,lazySaved,provider);
+  check(lazyReload.getItem(1169).getCount()==2&&lazyReload.getItem(1169).has(DataComponents.CUSTOM_NAME),"lazy storage data survives another save");
   var namedStone=new ItemStack(Items.STONE,10);namedStone.set(DataComponents.CUSTOM_NAME,Component.literal("named"));
   var different=new SimpleContainer(1170);different.setItem(117,new ItemStack(Items.STONE,20));
   InventoryOps.moveToOtherPages(different,namedStone,0);

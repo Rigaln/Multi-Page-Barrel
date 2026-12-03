@@ -12,6 +12,10 @@ Multi Page Barrel adds a compact storage barrel with 10 pages, giving you space 
 - **Automation:** Pipes and other compatible systems can access all pages.
 - **Languages:** English and Japanese.
 
+## Configuration
+
+Set `pages = 10` (1–10, default 10) in `saves/<world>/serverconfig/multipage-server.toml`, or `world/serverconfig/multipage-server.toml` on a dedicated server. Restart the world or server after editing. Pages above the configured limit are hidden from the UI, sorting, hoppers and NeoForge item handlers, but their contents remain saved and become accessible again when the limit is increased. Breaking the barrel drops all items, including hidden ones.
+
 ## Crafting
 
 Place four diamond blocks in the corners and four chests on the sides of a crafting table. Leave the center empty.
@@ -48,6 +52,12 @@ Multi Page Barrelは、1つのブロックに最大**1,170スタック**のア�
 - **素早い収納：** Shiftクリックでアイテムを収納。現在のページがいっぱいの場合は次のページを使用します。
 - **自動化対応：** パイプなどの対応する搬送システムから、全ページにアクセスできます。
 - **言語：** 日本語・英語に対応。
+
+## 設定
+
+`saves/<ワールド名>/serverconfig/multipage-server.toml` の `pages = 10` でページ数を1～10に変更できます（デフォルトは10）。専用サーバーでは `world/serverconfig/multipage-server.toml` を編集します。設定変更後はワールドまたはサーバーを再起動してください。
+
+ページ数を減らすと、設定数を超えたページは画面・整理・ホッパー・NeoForgeのアイテム搬送から見えなくなります。中身は保存され、ページ数を戻すと再び利用できます。バレルを壊した場合は、非表示ページを含む全アイテムがドロップします。
 
 ## レシピ
 
