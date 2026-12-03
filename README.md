@@ -1,5 +1,7 @@
 # Multi Page Barrel
 
+![Multi Page Barrel storage screen](docs/images/barrel-screen.png)
+
 Multi Page Barrel adds a compact storage barrel with 10 pages, giving you space for up to **1,170 stacks** of items in a single block.
 
 ## Features
@@ -13,6 +15,8 @@ Multi Page Barrel adds a compact storage barrel with 10 pages, giving you space 
 ## Crafting
 
 Place four diamond blocks in the corners and four chests on the sides of a crafting table. Leave the center empty.
+
+![Multi Page Barrel crafting recipe](docs/images/recipe.png)
 
 ## Requirements
 
@@ -48,6 +52,8 @@ Multi Page Barrelは、1つのブロックに最大**1,170スタック**のア�
 ## レシピ
 
 作業台の四隅にダイヤモンドブロック、上下左右にチェストを置きます。中央は空けてください。
+
+![マルチページバレルのレシピ](docs/images/recipe.png)
 
 ## 必要な環境
 
