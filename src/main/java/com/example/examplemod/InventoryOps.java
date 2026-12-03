@@ -38,6 +38,27 @@ final class InventoryOps {
   var sorted=new ArrayList<ItemStack>();
   for(int i=0;i<limit;i++){ItemStack stack=storage.getItem(i);if(!stack.isEmpty())sorted.add(stack);}
   sorted.sort(Comparator.comparingInt(stack->BuiltInRegistries.ITEM.getId(stack.getItem())));
-  for(int i=0;i<limit;i++){ItemStack next=i<sorted.size()?sorted.get(i):ItemStack.EMPTY;if(storage.getItem(i)!=next)storage.setItem(i,next);}
+  var compacted=new ArrayList<ItemStack>(sorted.size());
+  var writable=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<ItemStack,Boolean>());
+  var partials=new ArrayList<Integer>();
+  int lastId=-1;
+  for(ItemStack stack:sorted){
+   int id=BuiltInRegistries.ITEM.getId(stack.getItem());
+   if(id!=lastId){partials.clear();lastId=id;}
+   int remaining=stack.getCount();
+   for(int i=0;i<partials.size()&&remaining>0;){
+    int targetIndex=partials.get(i);ItemStack target=compacted.get(targetIndex);
+    if(!ItemStack.isSameItemSameComponents(target,stack)){i++;continue;}
+    int capacity=Math.min(target.getMaxStackSize(),storage.getMaxStackSize(target))-target.getCount();
+    int moved=Math.min(remaining,capacity);
+    if(moved>0){
+     if(!writable.contains(target)){target=target.copy();compacted.set(targetIndex,target);writable.add(target);}
+     target.grow(moved);remaining-=moved;
+    }
+    if(moved>=capacity)partials.remove(i);else i++;
+   }
+   if(remaining>0){ItemStack next=remaining==stack.getCount()?stack:stack.copyWithCount(remaining);if(next.getCount()<Math.min(next.getMaxStackSize(),storage.getMaxStackSize(next)))partials.add(compacted.size());compacted.add(next);if(next!=stack)writable.add(next);}
+  }
+  for(int i=0;i<limit;i++){ItemStack next=i<compacted.size()?compacted.get(i):ItemStack.EMPTY;if(storage.getItem(i)!=next)storage.setItem(i,next);}
  }
 }

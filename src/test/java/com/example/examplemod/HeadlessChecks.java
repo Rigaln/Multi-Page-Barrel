@@ -90,6 +90,32 @@ public class HeadlessChecks {
   var purgedData=InventoryOps.save(purgeTest,provider);var purgeReload=new LazyTestContainer();InventoryOps.load(purgeReload,purgedData,provider);
   check(purgeReload.getItem(116).getCount()==4&&purgeReload.getItem(117).isEmpty()&&purgeReload.getItem(1169).isEmpty(),"deleted pages remain empty after save and reload");
   check(!new LazyStacks(1170).discardFrom(117),"deleting from empty barrel");
+  var compact=new SimpleContainer(1170);
+  compact.setItem(0,new ItemStack(Items.STONE,40));compact.setItem(117,new ItemStack(Items.STONE,40));compact.setItem(1169,new ItemStack(Items.STONE,5));
+  compact.setItem(119,new ItemStack(Items.ENDER_PEARL,12));compact.setItem(120,new ItemStack(Items.ENDER_PEARL,8));
+  var customOne=new ItemStack(Items.STONE,7);customOne.set(DataComponents.CUSTOM_NAME,Component.literal("special"));
+  var customTwo=customOne.copyWithCount(9);var otherName=new ItemStack(Items.STONE,3);otherName.set(DataComponents.CUSTOM_NAME,Component.literal("other"));
+  compact.setItem(200,customOne);compact.setItem(201,customTwo);compact.setItem(202,otherName);
+  InventoryOps.sort(compact);
+  int normalStone=0,normalStacks=0,namedCount=0,otherCount=0,pearlCount=0,pearlStacks=0;
+  for(int i=0;i<compact.getContainerSize();i++){var item=compact.getItem(i);if(item.is(Items.STONE)){if(!item.has(DataComponents.CUSTOM_NAME)){normalStone+=item.getCount();normalStacks++;check(item.getCount()==64||item.getCount()==21,"stone stack sizes");}else if(item.get(DataComponents.CUSTOM_NAME).getString().equals("special"))namedCount+=item.getCount();else otherCount+=item.getCount();}if(item.is(Items.ENDER_PEARL)){pearlCount+=item.getCount();pearlStacks++;check(item.getCount()==16||item.getCount()==4,"16-item stack sizes");}}
+  check(normalStone==85&&normalStacks==2,"combine stacks across pages");
+  check(namedCount==16&&otherCount==3,"only matching item components are merged");
+  check(pearlCount==20&&pearlStacks==2,"respect 16-item stack limit");
+  var partialLimit=new SimpleContainer(1170);partialLimit.setItem(0,new ItemStack(Items.DIRT,12));partialLimit.setItem(116,new ItemStack(Items.DIRT,18));partialLimit.setItem(117,new ItemStack(Items.DIRT,25));InventoryOps.sort(partialLimit,117);
+  check(partialLimit.getItem(0).getCount()==30&&partialLimit.getItem(117).getCount()==25,"merge limited to active pages");
+  var distinctTools=new SimpleContainer(1170);distinctTools.setItem(0,new ItemStack(Items.DIAMOND_PICKAXE));distinctTools.setItem(117,new ItemStack(Items.DIAMOND_PICKAXE));InventoryOps.sort(distinctTools);
+  check(distinctTools.getItem(0).getCount()==1&&distinctTools.getItem(1).getCount()==1,"unstackable items stay separate");
+  var customLimit=new SimpleContainer(1170);var limitA=new ItemStack(Items.STONE,20);limitA.set(DataComponents.MAX_STACK_SIZE,32);var limitB=limitA.copyWithCount(20);customLimit.setItem(0,limitA);customLimit.setItem(117,limitB);InventoryOps.sort(customLimit);
+  check(customLimit.getItem(0).getCount()==32&&customLimit.getItem(1).getCount()==8&&customLimit.getItem(0).getMaxStackSize()==32,"component-defined maximum stack size");
+  var mergeRandom=new java.util.Random(219);
+  for(int run=0;run<100;run++){
+   var sample=new SimpleContainer(1170);int[] before=new int[3];
+   for(int i=0;i<1170;i++)if(mergeRandom.nextInt(6)==0){int kind=mergeRandom.nextInt(3);int count=1+mergeRandom.nextInt(kind==2?16:64);var stack=new ItemStack(kind==2?Items.ENDER_PEARL:Items.STONE,count);if(kind==1)stack.set(DataComponents.CUSTOM_NAME,Component.literal("special"));sample.setItem(i,stack);before[kind]+=count;}
+   InventoryOps.sort(sample);int[] after=new int[3];
+   for(int i=0;i<1170;i++){var stack=sample.getItem(i);if(stack.isEmpty())continue;int kind=stack.is(Items.ENDER_PEARL)?2:stack.has(DataComponents.CUSTOM_NAME)?1:0;after[kind]+=stack.getCount();check(stack.getCount()<=stack.getMaxStackSize(),"random merge stack limit");}
+   check(java.util.Arrays.equals(before,after),"random merge preserves each item and component");
+  }
   var namedStone=new ItemStack(Items.STONE,10);namedStone.set(DataComponents.CUSTOM_NAME,Component.literal("named"));
   var different=new SimpleContainer(1170);different.setItem(117,new ItemStack(Items.STONE,20));
   InventoryOps.moveToOtherPages(different,namedStone,0);

@@ -7,7 +7,7 @@ Multi Page Barrel adds a compact storage barrel with 10 pages, giving you space 
 ## Features
 
 - **10 storage pages:** Store 117 stacks per page.
-- **Sorting:** Organize all pages by Minecraft's internal item ID.
+- **Sorting:** Organize all pages by Minecraft's internal item ID and combine compatible stacks.
 - **Quick transfer:** Shift-click items into the barrel. If the current page is full, the next page is used.
 - **Automation:** Pipes and other compatible systems can access all pages.
 - **Languages:** English and Japanese.
@@ -48,7 +48,7 @@ Multi Page Barrelは、1つのブロックに最大**1,170スタック**のア�
 ## 主な機能
 
 - **10ページの収納：** 1ページに117スタックを収納できます。
-- **整理機能：** 全ページのアイテムをMinecraftの内部ID順に並べ替えます。
+- **整理機能：** 全ページのアイテムをMinecraftの内部ID順に並べ替え、同じアイテムのスタックをまとめます。
 - **素早い収納：** Shiftクリックでアイテムを収納。現在のページがいっぱいの場合は次のページを使用します。
 - **自動化対応：** パイプなどの対応する搬送システムから、全ページにアクセスできます。
 - **言語：** 日本語・英語に対応。
