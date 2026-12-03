@@ -83,6 +83,13 @@ public class HeadlessChecks {
   check(lazyHandler.extractItem(1169,1,false).getCount()==1&&lazyContainer.getItem(1169).getCount()==2,"lazy storage pipe extracts preserved data");
   var lazySaved=InventoryOps.save(lazyContainer,provider);var lazyReload=new LazyTestContainer();InventoryOps.load(lazyReload,lazySaved,provider);
   check(lazyReload.getItem(1169).getCount()==2&&lazyReload.getItem(1169).has(DataComponents.CUSTOM_NAME),"lazy storage data survives another save");
+  var purgeTest=new LazyTestContainer();purgeTest.setItem(116,new ItemStack(Items.STONE,4));purgeTest.setItem(117,new ItemStack(Items.DIAMOND,5));purgeTest.setItem(1169,named.copy());
+  check(purgeTest.stacks.discardFrom(117),"deleting removed pages reports change");
+  check(purgeTest.getItem(116).getCount()==4&&purgeTest.getItem(117).isEmpty()&&purgeTest.getItem(1169).isEmpty(),"only removed pages are deleted");
+  check(!purgeTest.stacks.discardFrom(117),"deleting already empty pages reports no change");
+  var purgedData=InventoryOps.save(purgeTest,provider);var purgeReload=new LazyTestContainer();InventoryOps.load(purgeReload,purgedData,provider);
+  check(purgeReload.getItem(116).getCount()==4&&purgeReload.getItem(117).isEmpty()&&purgeReload.getItem(1169).isEmpty(),"deleted pages remain empty after save and reload");
+  check(!new LazyStacks(1170).discardFrom(117),"deleting from empty barrel");
   var namedStone=new ItemStack(Items.STONE,10);namedStone.set(DataComponents.CUSTOM_NAME,Component.literal("named"));
   var different=new SimpleContainer(1170);different.setItem(117,new ItemStack(Items.STONE,20));
   InventoryOps.moveToOtherPages(different,namedStone,0);

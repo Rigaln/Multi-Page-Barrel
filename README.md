@@ -14,7 +14,7 @@ Multi Page Barrel adds a compact storage barrel with 10 pages, giving you space 
 
 ## Configuration
 
-Set `pages = 10` (1–10, default 10) in `saves/<world>/serverconfig/multipage-server.toml`, or `world/serverconfig/multipage-server.toml` on a dedicated server. Restart the world or server after editing. Pages above the configured limit are hidden from the UI, sorting, hoppers and NeoForge item handlers, but their contents remain saved and become accessible again when the limit is increased. Breaking the barrel drops all items, including hidden ones.
+Set `pages = 10` (1–10, default 10) in `saves/<world>/serverconfig/multipage-server.toml`, or `world/serverconfig/multipage-server.toml` on a dedicated server. Stop the world or server before editing and restart it afterwards. **Reducing the page count permanently deletes items in removed pages as each barrel loads.** They cannot be recovered by increasing the page count again; back up the world first. Barrels in unloaded chunks are processed when those chunks load.
 
 ## Crafting
 
@@ -57,7 +57,7 @@ Multi Page Barrelは、1つのブロックに最大**1,170スタック**のア�
 
 `saves/<ワールド名>/serverconfig/multipage-server.toml` の `pages = 10` でページ数を1～10に変更できます（デフォルトは10）。専用サーバーでは `world/serverconfig/multipage-server.toml` を編集します。設定変更後はワールドまたはサーバーを再起動してください。
 
-ページ数を減らすと、設定数を超えたページは画面・整理・ホッパー・NeoForgeのアイテム搬送から見えなくなります。中身は保存され、ページ数を戻すと再び利用できます。バレルを壊した場合は、非表示ページを含む全アイテムがドロップします。
+**ページ数を減らすと、設定数を超えたページのアイテムは各バレルの読み込み時に完全に消去されます。** ページ数を戻しても復元されないため、変更前にワールドをバックアップしてください。未読み込みチャンク内のバレルは、そのチャンクが読み込まれたときに処理されます。編集前にワールドまたはサーバーを停止し、変更後に再起動してください。
 
 ## レシピ
 

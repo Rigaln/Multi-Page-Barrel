@@ -68,6 +68,7 @@ public class MultiPage {
   private final LazyStacks items=new LazyStacks(InventoryOps.PAGE_SIZE*InventoryOps.PAGES);
   private final net.neoforged.neoforge.items.IItemHandler handler=new PageLimitedHandler(new net.neoforged.neoforge.items.wrapper.InvWrapper(this),BarrelConfig.PAGES::get);
   public Storage(BlockPos p,BlockState s){super(STORAGE.get(),p,s);}
+  @Override public void onLoad(){super.onLoad();if(level!=null&&!level.isClientSide&&items.discardFrom(BarrelConfig.PAGES.get()*InventoryOps.PAGE_SIZE))setChanged();}
   @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider provider){super.saveAdditional(tag,provider);tag.put("Items",InventoryOps.save(this,provider));}
   @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider provider){super.loadAdditional(tag,provider);InventoryOps.load(this,tag.getList("Items",10),provider);}
   public int getContainerSize(){return items.size();} public boolean isEmpty(){return items.isEmpty();}

@@ -17,5 +17,6 @@ final class LazyStacks {
  ItemStack remove(int index,int count){checkIndex(index);return items==null?ItemStack.EMPTY:ContainerHelper.removeItem(items,index,count);}
  ItemStack take(int index){checkIndex(index);return items==null?ItemStack.EMPTY:ContainerHelper.takeItem(items,index);}
  void set(int index,ItemStack stack){checkIndex(index);if(items==null){if(stack.isEmpty())return;items=NonNullList.withSize(size,ItemStack.EMPTY);}items.set(index,stack);}
+ boolean discardFrom(int first){if(first<0||first>size)throw new IndexOutOfBoundsException("Slot: "+first);if(items==null)return false;boolean changed=false;for(int i=first;i<size;i++)if(!items.get(i).isEmpty()){items.set(i,ItemStack.EMPTY);changed=true;}return changed;}
  void clear(){items=null;}
 }
